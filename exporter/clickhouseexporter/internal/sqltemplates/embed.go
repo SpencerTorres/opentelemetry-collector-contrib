@@ -10,11 +10,11 @@ import (
 )
 
 // templateFuncs provides helper functions available in all SQL templates.
-var templateFuncs = template.FuncMap{
-	// ident wraps a ClickHouse identifier in backticks, escaping any embedded backticks.
-	"ident": func(s string) string {
-		return fmt.Sprintf("%#q", strings.ReplaceAll(s, "`", "\\`"))
-	},
+var templateFuncs = template.FuncMap{"ident": Ident}
+
+// Ident wraps a ClickHouse identifier in backticks, escaping any embedded backticks.
+func Ident(s string) string {
+	return fmt.Sprintf("%#q", strings.ReplaceAll(s, "`", "\\`"))
 }
 
 // newTemplate creates a named template with the shared function map.

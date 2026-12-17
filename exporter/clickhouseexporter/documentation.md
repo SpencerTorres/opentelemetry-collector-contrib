@@ -24,3 +24,13 @@ sending_queue:
         partition:
             metadata_keys: []  # default
 ```
+
+## Feature Gates
+
+This component has the following feature gates:
+
+| Feature Gate | Stage | Description | From Version | To Version | Reference |
+| ------------ | ----- | ----------- | ------------ | ---------- | --------- |
+| `exporter.clickhouse.columnarInsert` | alpha | When enabled, the logs and traces exporters for Map-based tables (`json: false`) encode each batch directly into ClickHouse Native columns instead of appending it row by row through clickhouse-go. The columns have the types of the default schema: for a table with other column types, the server converts the values or rejects the insert. | v0.168.0 | N/A | [Link](https://github.com/open-telemetry/opentelemetry-collector-contrib/issues/0) |
+
+For more information about feature gates, see the [Feature Gates](https://github.com/open-telemetry/opentelemetry-collector/blob/main/featuregate/README.md) documentation.

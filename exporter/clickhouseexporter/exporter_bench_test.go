@@ -34,7 +34,8 @@ func (noopBatch) Columns() []column.Interface     { return nil }
 func (noopBatch) Close() error                    { return nil }
 
 // noopConn implements driver.Conn, returning noopBatch for PrepareBatch.
-type noopConn struct{}
+// Methods it does not define are never called and panic on the nil Conn.
+type noopConn struct{ driver.Conn }
 
 func (noopConn) Contributors() []string { return nil }
 func (noopConn) ServerVersion() (*driver.ServerVersion, error) {

@@ -12,6 +12,17 @@ status:
     active: [Frapschen, SpencerTorres]
     emeritus: [dmitryax, hanjm]
 
+feature_gates:
+  - id: exporter.clickhouse.columnarInsert
+    stage: alpha
+    description: >-
+      When enabled, the logs and traces exporters for Map-based tables (`json: false`)
+      encode each batch directly into ClickHouse Native columns instead of appending it
+      row by row through clickhouse-go. The columns have the types of the default schema:
+      for a table with other column types, the server converts the values or rejects the insert.
+    from_version: v0.168.0
+    reference_url: https://github.com/open-telemetry/opentelemetry-collector-contrib/issues/0
+
 sending_queue:
   support: has_overrides
   overrides:

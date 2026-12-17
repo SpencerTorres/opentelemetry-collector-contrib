@@ -589,6 +589,21 @@ DDL can be found in the `internal/sqltemplates` package.
 All `Map` columns have been replaced with `JSON`.
 ClickHouse v25+ is recommended for reliable JSON support.
 
+## Experimental columnar insert
+
+The alpha `exporter.clickhouse.columnarInsert` feature gate makes the logs and traces exporters
+encode each batch directly into ClickHouse Native columns, instead of appending it row by row
+through the ClickHouse driver. It applies to the `Map`-based logs and traces tables and is ignored
+when `json: true`. Enable it with `--feature-gates=+exporter.clickhouse.columnarInsert`.
+
+The stored data is the same as without the feature gate, and `compress` and `async_insert` behave
+as before. The exporter keeps up to `sending_queue.num_consumers` blocks for reuse (10 if the queue
+is disabled). A block is kept only if it holds at most about 256 MiB and at most about twice what
+recent batches used, and it is released after a minute without use.
+
+The columns are sent with the types of the default schema. For a table with other column types,
+ClickHouse converts the values or rejects the insert.
+
 ## Contributing
 
 Before contributing, review the contribution guidelines in [CONTRIBUTING.md](https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/CONTRIBUTING.md).

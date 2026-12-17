@@ -13,6 +13,7 @@ import (
 	"go.opentelemetry.io/collector/exporter/exporterhelper"
 	"go.opentelemetry.io/collector/exporter/exporterhelper/xexporterhelper"
 	"go.opentelemetry.io/collector/exporter/xexporter"
+	"go.uber.org/zap"
 
 	"github.com/open-telemetry/opentelemetry-collector-contrib/exporter/clickhouseexporter/internal/metadata"
 )
@@ -37,12 +38,7 @@ func createLogsExporter(
 	c := cfg.(*Config)
 	c.collectorVersion = set.BuildInfo.Version
 
-	var exp anyLogsExporter
-	if c.JSON {
-		exp = newLogsJSONExporter(set.Logger, c)
-	} else {
-		exp = newLogsExporter(set.Logger, c)
-	}
+	exp := newAnyLogsExporter(set.Logger, c)
 
 	return exporterhelper.NewLogs(
 		ctx,
@@ -57,6 +53,18 @@ func createLogsExporter(
 	)
 }
 
+// newAnyLogsExporter selects the logs exporter for the table type and feature gates.
+func newAnyLogsExporter(logger *zap.Logger, c *Config) anyLogsExporter {
+	switch {
+	case c.JSON:
+		return newLogsJSONExporter(logger, c)
+	case metadata.ExporterClickhouseColumnarInsertFeatureGate.IsEnabled():
+		return newLogsColumnarExporter(logger, c)
+	default:
+		return newLogsExporter(logger, c)
+	}
+}
+
 func createTracesExporter(
 	ctx context.Context,
 	set exporter.Settings,
@@ -65,12 +73,7 @@ func createTracesExporter(
 	c := cfg.(*Config)
 	c.collectorVersion = set.BuildInfo.Version
 
-	var exp anyTracesExporter
-	if c.JSON {
-		exp = newTracesJSONExporter(set.Logger, c)
-	} else {
-		exp = newTracesExporter(set.Logger, c)
-	}
+	exp := newAnyTracesExporter(set.Logger, c)
 
 	return exporterhelper.NewTraces(
 		ctx,
@@ -83,6 +86,18 @@ func createTracesExporter(
 		exporterhelper.WithQueue(c.QueueSettings),
 		exporterhelper.WithRetry(c.BackOffConfig),
 	)
+}
+
+// newAnyTracesExporter selects the traces exporter for the table type and feature gates.
+func newAnyTracesExporter(logger *zap.Logger, c *Config) anyTracesExporter {
+	switch {
+	case c.JSON:
+		return newTracesJSONExporter(logger, c)
+	case metadata.ExporterClickhouseColumnarInsertFeatureGate.IsEnabled():
+		return newTracesColumnarExporter(logger, c)
+	default:
+		return newTracesExporter(logger, c)
+	}
 }
 
 func createProfilesExporter(
